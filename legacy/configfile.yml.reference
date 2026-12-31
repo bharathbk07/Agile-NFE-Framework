@@ -1,3 +1,4 @@
+# HISTORICAL REFERENCE ONLY. Do not use as a live configuration.
 # Configuration File for Performance Testing and Chaos Engineering
 
 # This YAML configuration file is utilized for configuring JMeter tests and chaos engineering experiments.
@@ -6,28 +7,28 @@
 
 tests:
   postman:
-    enable: true                          # Set to true to enable Postman collection to Jmeter script conversion
+    enable: false                          # Set to true to enable Postman collection to Jmeter script conversion
     FOLDER_NAME: Postman_Collection       # Folder path of postman collection
 
   jmeter:
-    enabled: true                       # Set to true to enable JMeter test
+    enabled: false                       # Set to true to enable JMeter test
     JMETER_HOME: '/Users/bharathkumarm/Docker/apache-jmeter-5.6.3'     # Set the correct JMeter path
     TEST_PLAN: './Postman_Collection/Wordsmith.jmx'    # JMX file for the test
     REPORT_DIR: '/Users/bharathkumarm/Docker/JmeterScript/jmeter-report'         # Directory for results
 
   chaos_experiment:
-    enabled: true                       # Set to true to enable chaos experiment
+    enabled: false                       # Set to true to enable chaos experiment
     TARGET_IDENTIFIER: '192.168.65.3'               # Host to target
     CPU_LENGTH: 60                      # Duration of CPU attack (in seconds)
     CPU_CORE: 1                         # Number of cores to impact
     CPU_CAPACITY: 100                   # Percentage of total CPU capacity to consume (0-100)
-  
+
   lighthouse:
-    enabled: true  # Set to true if you want to run Lighthouse. 
+    enabled: false  # Set to true if you want to run Lighthouse.
     url: "http://localhost:8080/"  # Replace with the application URL
-  
+
   accessibility:
-    enabled: true  # Set to true if you want to run accessibility testing. 
+    enabled: false  # Set to true if you want to run accessibility testing.
     url: "http://localhost:8080/"  # Replace with the application URL
 
 project:
@@ -41,7 +42,7 @@ jira:
   issue_key: 'CS-1'
 
 email:
-  sendEmail: true               # Set to true to enable email notifications
+  sendEmail: false               # Set to true to enable email notifications
   recipients: "mkumarbharath50@gmail.com"  # List of email recipients
   sender: "mkumarbharath50@gmail.com"   # Sender's email address
   subject: "Build Notification"   # Subject for the email

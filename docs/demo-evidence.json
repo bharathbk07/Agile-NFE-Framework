@@ -1,0 +1,28 @@
+{
+  "scope": "actual sequential HTTP requests to owned localhost fixture; raw JTL-compatible format, not a native JMeter run",
+  "total_requests": 11,
+  "results": {
+    "passing": {
+      "status": "pass",
+      "exit_code": 0,
+      "samples": 5,
+      "error_rate_pct": 0.0,
+      "report": "passing/report/gate.html"
+    },
+    "failing": {
+      "status": "fail",
+      "exit_code": 1,
+      "samples": 5,
+      "error_rate_pct": 20.0,
+      "report": "failing/report/gate.html"
+    },
+    "insufficient": {
+      "status": "blocked",
+      "exit_code": 2,
+      "samples": 1,
+      "error_rate_pct": null,
+      "report": "insufficient/report/gate.html"
+    }
+  },
+  "release_authorized": false
+}

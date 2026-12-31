@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agile-nfe-framework"
+version = "0.1.0"
+description = "Scope-bound non-functional quality gates from native result evidence"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+authors = [{name = "Bharath Kumar M"}]
+
+[project.scripts]
+nfe = "agile_nfe.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/bharathbk07/Agile-NFE-Framework"
+Issues = "https://github.com/bharathbk07/Agile-NFE-Framework/issues"
+
+[tool.setuptools.packages.find]
+include = ["agile_nfe*"]

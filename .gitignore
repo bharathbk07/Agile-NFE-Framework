@@ -1,1 +1,12 @@
 .env
+.env.*
+!.env.example
+*.pyc
+__pycache__/
+.DS_Store
+.venv/
+build/
+dist/
+*.egg-info/
+nfe-output/
+*.lock

@@ -1,0 +1,20 @@
+{
+  "scope": "actual isolated native JMeter 5.6.3, one thread, five iterations per case, owned loopback fixture only",
+  "results": {
+    "passing": {
+      "status": "pass",
+      "gate_exit_code": 0,
+      "jmeter_exit_code": 0,
+      "actual_requests": 5,
+      "error_rate_pct": 0.0
+    },
+    "failing": {
+      "status": "fail",
+      "gate_exit_code": 1,
+      "jmeter_exit_code": 0,
+      "actual_requests": 5,
+      "error_rate_pct": 20.0
+    }
+  },
+  "release_authorized": false
+}
