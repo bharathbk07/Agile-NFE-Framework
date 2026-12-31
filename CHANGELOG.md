@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — development candidate
+
+- Add independent baseline/candidate gate with scoped evidence and matching reviewed context, exact error-rate percentage-point and p95 absolute/relative comparisons.
+- Independently enforce absolute candidate and regression limits; block mismatches, reused results, unapproved criteria and undefined relative comparisons.
+- Actual native JMeter three-run qualification, reporting screenshot and comparison guide.
+
 ## 0.1.0 — development candidate
 
 - Portable standard-library Python quality-gate implementation, schema-validated scope and approval state, raw JTL-compatible evidence receipt and SHA-256 validation.

@@ -1,0 +1,30 @@
+{
+  "scope": "actual native JMeter 5.6.3 on owned loopback fixture, same exact plan and synthetic comparison context; five requests per revision",
+  "native_requests": 15,
+  "all_native_exit_codes": 0,
+  "results": {
+    "unchanged": {
+      "status": "pass",
+      "exit_code": 0,
+      "baseline_error_pct": 0.0,
+      "candidate_error_pct": 0.0,
+      "delta_percentage_points": 0.0,
+      "absolute_status": "pass",
+      "regression_status": "pass",
+      "baseline_samples": 5,
+      "candidate_samples": 5
+    },
+    "regression": {
+      "status": "fail",
+      "exit_code": 1,
+      "baseline_error_pct": 0.0,
+      "candidate_error_pct": 20.0,
+      "delta_percentage_points": 20.0,
+      "absolute_status": "pass",
+      "regression_status": "fail",
+      "baseline_samples": 5,
+      "candidate_samples": 5
+    }
+  },
+  "release_authorized": false
+}

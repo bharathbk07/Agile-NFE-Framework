@@ -15,6 +15,11 @@ from agile_nfe.gate import evaluate,exit_code,create_receipt
 from agile_nfe.report import write_report
 from agile_nfe.demo import save
 
+def require_exact_jmeter(java,jm,home):
+    proc=subprocess.run([str(java),"-Djava.awt.headless=true",f"-Duser.home={home}","-jar",str(jm/"bin/ApacheJMeter.jar"),"-d",str(jm),"-v"],cwd=home,capture_output=True,encoding="utf-8",timeout=30)
+    if proc.returncode or not any(line.rstrip().endswith(" 5.6.3") for line in proc.stdout.splitlines()):
+        raise RuntimeError("This qualification fixture requires native JMeter 5.6.3")
+
 def test_plan(port,path):
     return f'''<?xml version="1.0" encoding="UTF-8"?>
 <jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
@@ -42,6 +47,7 @@ def main():
     jar=jm/"bin/ApacheJMeter.jar"
     if not jar.is_file() or not java.is_file():raise RuntimeError("Select an existing JMeter and Java install")
     home=out/"java-home";home.mkdir()
+    require_exact_jmeter(java,jm,home)
     scope={"application":"synthetic-shop","environment":"loopback-fixture","revision":"native-demo-1","workload":"five-sequential-requests"}
     policy={"schema_version":"1","scope":scope,"checks":[{"id":"checkout-errors","label":"checkout","metric":"error_rate_pct","criterion_state":"approved","limit":0,"min_samples":5,"decision_ref":"synthetic native qualification only"}]}
     save(out/"policy.json",policy);counts={"passing":0,"failing":0}

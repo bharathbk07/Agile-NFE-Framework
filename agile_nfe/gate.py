@@ -6,6 +6,7 @@ import json
 import math
 import re
 from collections import defaultdict
+from fractions import Fraction
 from pathlib import Path
 
 MAX_JSON = 1024 * 1024
@@ -68,6 +69,15 @@ def validate_scope(row):
     fields(row,SCOPE)
     for value in row.values():identifier(value)
 
+COMPARISON_FIELDS = ("workload_sha256","test_plan_sha256","environment_sha256","data_sha256","runner_version","measurement_selection")
+
+def validate_comparison_context(context):
+    fields(context,COMPARISON_FIELDS)
+    for k in COMPARISON_FIELDS[:4]:
+        if not isinstance(context[k],str) or not SHA256.fullmatch(context[k]):raise GateError("Invalid comparison context fingerprint")
+    identifier(context["runner_version"]);identifier(context["measurement_selection"])
+    return context
+
 def validate_policy(policy):
     fields(policy,("schema_version","scope","checks"))
     if policy["schema_version"]!="1":raise GateError("Unsupported policy version")
@@ -103,11 +113,12 @@ def load_run(path, expected_scope):
     return validate_run(read_json(path),path,expected_scope)
 
 def validate_run(receipt,path,expected_scope):
-    fields(receipt,("schema_version","format","producer","scope","run_id","complete","runner_exit_code","window_start_ms","window_end_ms","expected_rows","artifact","sha256"))
+    fields(receipt,("schema_version","format","producer","scope","run_id","complete","runner_exit_code","window_start_ms","window_end_ms","expected_rows","artifact","sha256"),("comparison_context",))
     if receipt["schema_version"]!="1" or receipt["format"]!="jmeter-csv-raw":raise GateError("Unsupported run receipt format")
     if receipt["producer"] not in ("native-jmeter","local-http-fixture"):raise GateError("Unsupported evidence producer")
     validate_scope(receipt["scope"]);identifier(receipt["run_id"])
     if receipt["scope"]!=expected_scope:raise GateError("Run scope does not match policy")
+    if "comparison_context" in receipt:validate_comparison_context(receipt["comparison_context"])
     if receipt["complete"] is not True:raise GateError("Run not confirmed complete")
     integer(receipt["runner_exit_code"],-255,255)
     if receipt["runner_exit_code"]!=0:raise GateError("Runner did not complete successfully; inspect failure evidence")
@@ -143,7 +154,7 @@ def validate_run(receipt,path,expected_scope):
 
 def create_receipt(metadata_path,jtl_path,output):
     metadata=read_json(metadata_path)
-    fields(metadata,("schema_version","format","producer","scope","run_id","complete","runner_exit_code","window_start_ms","window_end_ms","expected_rows"))
+    fields(metadata,("schema_version","format","producer","scope","run_id","complete","runner_exit_code","window_start_ms","window_end_ms","expected_rows"),("comparison_context",))
     jtl_path=Path(jtl_path);output=Path(output)
     if output.exists() or output.is_symlink() or output.resolve().parent!=jtl_path.resolve().parent or jtl_path.is_symlink():
         raise GateError("Receipt must be a new sibling of the selected result file")
@@ -153,6 +164,17 @@ def create_receipt(metadata_path,jtl_path,output):
     with output.open("x",encoding="utf-8") as stream:
         json.dump(receipt,stream,indent=2,ensure_ascii=False);stream.write("\n")
     return {"receipt_created":True,"run_id":receipt["run_id"],"expected_rows":receipt["expected_rows"],"sha256":receipt["sha256"],"limitations":["Metadata remains caller-supplied; hash binds result bytes, not external runner authenticity."]}
+
+def measure(rows,metric):
+    if not rows:raise GateError("No selected rows")
+    if metric=="error_rate_pct":return Fraction(100*sum(not ok for _,ok in rows),len(rows))
+    if metric=="p95_ms":return sorted(t for t,_ in rows)[math.ceil(.95*len(rows))-1]
+    raise GateError("Unknown metric")
+
+def display_number(value):
+    return float(value) if isinstance(value,Fraction) else value
+
+def exact_limit(value):return Fraction(str(value))
 
 def evaluate(policy, receipt_path):
     policy=validate_policy(policy)
@@ -171,12 +193,11 @@ def evaluate(policy, receipt_path):
         row={"id":c["id"],"metric":c["metric"],"label":c["label"],"status":"blocked","actual":None,"limit":c["limit"],"samples":len(rows)}
         if len(rows)<c["min_samples"]:row["reason"]="Missing or insufficient selected samples"
         else:
-            if c["metric"]=="error_rate_pct":actual=100*sum(not ok for _,ok in rows)/len(rows)
-            else:actual=sorted(t for t,_ in rows)[math.ceil(.95*len(rows))-1]
-            row["actual"]=actual
+            actual=measure(rows,c["metric"])
+            row["actual"]=display_number(actual)
             if c["criterion_state"]!="approved":row["reason"]="Criterion is not approved; observation only"
             else:
-                row["status"]="pass" if actual<=c["limit"] else "fail"
+                row["status"]="pass" if actual<=exact_limit(c["limit"]) else "fail"
                 row["reason"]="Measured value within approved limit" if row["status"]=="pass" else "Measured value exceeds approved limit"
         result["checks"].append(row)
     states={r["status"] for r in result["checks"]}

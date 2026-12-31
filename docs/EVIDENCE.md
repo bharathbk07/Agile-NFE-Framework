@@ -47,3 +47,5 @@ Bounds: JSON ≤1 MiB, raw CSV ≤32 MiB, ≤250,000 rows, ≤100 checks. No rec
 Your existing CI runner/test framework owns target authorization, test execution, timeout, stop controls, artifact acquisition and metadata. Agile NFE owns only deterministic evaluation and local report generation. Archive original results, policy and receipt plus gate JSON/HTML. Exit 0 allows the *selected criterion check* to continue; exit 1 or 2 should stop release promotion unless your accountable owner uses an explicit audited waiver outside the engine. No automated deployment is implemented.
 
 Do not attach private raw outputs to public issues. Use redacted reports and reviewed labels, avoid putting credentials or personal records into labels or decision references. The HTML report escapes all displayed strings and contains no script or external fetches.
+
+For v0.2 scope-matched comparisons, optional `comparison_context` metadata adds reviewed fingerprints and measurement selection; see [regression](REGRESSION.md). Existing receipts remain valid for absolute gates but cannot qualify comparison without this context.

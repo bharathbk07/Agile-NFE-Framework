@@ -2,9 +2,9 @@
 
 **Make non-functional engineering evidence a continuous delivery decision, not a collection of reports.**
 
-Agile NFE is a portable, offline-first quality-gate core. It sits alongside existing testing, CI and observability tools, rather than replacing them. The first implementation validates exact-scope raw JMeter CSV/JTL-compatible result evidence, evaluates approved latency and error-rate criteria, and produces deterministic JSON and HTML decisions. **A green exit code from a runner alone is not a passing gate.**
+Agile NFE is a portable, offline-first quality-gate core. It sits alongside existing testing, CI and observability tools, rather than replacing them. The implementation validates exact-scope raw JMeter CSV/JTL-compatible result evidence, evaluates approved latency and error-rate criteria, compares scope-matched baseline and candidate revisions, and produces deterministic JSON and HTML decisions. **A green exit code from a runner alone is not a passing gate.**
 
-[Quickstart](#ten-minute-quickstart) · [Actual demo](docs/DEMO.md) · [Evidence contract](docs/EVIDENCE.md) · [Roadmap](docs/ROADMAP.md) · [Historical project](legacy/README.md)
+[Quickstart](#ten-minute-quickstart) · [Actual demo](docs/DEMO.md) · [Regression gates](docs/REGRESSION.md) · [Evidence contract](docs/EVIDENCE.md) · [Roadmap](docs/ROADMAP.md) · [Historical project](legacy/README.md)
 
 ## Architecture and direction
 
@@ -20,6 +20,9 @@ flowchart TB
   J --> V["Receipt validation<br/>scope, window, completeness, row count, SHA-256"]
   P --> G["Deterministic policy evaluator"]
   V --> G
+  V --> C["Optional baseline comparison<br/>independent runs + matching context"]
+  P --> C
+  C --> S
   G --> S{"Required checks assessed?"}
   S -->|Pass| OK["PASS · exit 0"]
   S -->|Threshold breach| F["FAIL · exit 1"]
@@ -33,7 +36,7 @@ flowchart TB
   H -.-> AI["Future optional redacted AI explanation<br/>No gate or deployment authority"]
 ```
 
-The solid paths are implemented for raw CSV results in v0.1. Dashed paths are planned, not qualified. No server, account, API token, commercial license or model call is needed to run the current demonstration.
+The solid paths are implemented for raw CSV results in v0.2, including optional matched baseline comparison. Dashed paths are planned, not qualified. No server, account, API token, commercial license or model call is needed to run the current demonstration.
 
 ## Ten-minute quickstart
 
@@ -80,6 +83,12 @@ Edit the draft policy with actual application/environment/build/workload labels,
 | BLOCKED | Missing, invalid, stale/mismatched or insufficient evidence, or unapproved criterion | 2 |
 
 This gate does not by itself approve a release or certify that all NFRs are covered.
+
+## Baseline regression gates
+
+A candidate may meet its absolute NFR but regress sharply against a qualified baseline. Use the new `nfe compare` command with two independently completed receipts and the same reviewed workload, test plan, environment, dataset, runner and measurement selection. [Regression guide and actual native proof](docs/REGRESSION.md).
+
+Actual native example: baseline 0% errors, candidate 20%. The illustrative 25% absolute cap passes, but the +5 percentage-point regression cap fails. Native JMeter exit 0 does not mask this regression.
 
 ## Install and CI
 
