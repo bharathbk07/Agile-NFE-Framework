@@ -1,10 +1,10 @@
 # Agile NFE Framework
 
-**Make non-functional engineering evidence a continuous delivery decision, not a collection of reports.**
+**Make non-functional engineering a continuous delivery pipeline, not a collection of reports.**
 
-Agile NFE is a portable, offline-first quality-gate core. It sits alongside existing testing, CI and observability tools, rather than replacing them. The implementation validates exact-scope raw JMeter CSV/JTL-compatible result evidence, evaluates approved latency and error-rate criteria, compares scope-matched baseline and candidate revisions, and produces deterministic JSON and HTML decisions. **A green exit code from a runner alone is not a passing gate.**
+Agile NFE is a portable, offline-first continuous quality engineering and evidence coordinator. It sits alongside existing testing, CI and observability tools, rather than replacing them. The implementation validates exact-scope raw JMeter CSV/JTL-compatible result evidence, evaluates approved latency and error-rate criteria, compares scope-matched baseline and candidate revisions, and produces deterministic JSON and HTML decisions. **A green exit code from a runner alone is not a passing gate.**
 
-[Quickstart](#ten-minute-quickstart) · [Actual demo](docs/DEMO.md) · [Regression gates](docs/REGRESSION.md) · [Evidence contract](docs/EVIDENCE.md) · [Roadmap](docs/ROADMAP.md) · [Historical project](legacy/README.md)
+[Pipeline plan and coordinator](docs/PIPELINE.md) · [Quickstart](#ten-minute-quickstart) · [Actual demo](docs/DEMO.md) · [Regression gates](docs/REGRESSION.md) · [k6](docs/K6.md) · [Email drafts](docs/EMAIL.md) · [Datadog review](docs/DATADOG.md) · [Evidence contract](docs/EVIDENCE.md) · [Roadmap](docs/ROADMAP.md) · [Historical project](legacy/README.md)
 
 ## Architecture and direction
 
@@ -12,13 +12,14 @@ Agile NFE is a portable, offline-first quality-gate core. It sits alongside exis
 flowchart TB
   A["Application / build / environment"] --> P["Reviewed NFR policy and workload"]
   subgraph Existing["Existing engineering tools · outside the gate core"]
-    R["JMeter or other existing test runner"]
-    T["Planned: k6, Lighthouse CI, accessibility, static analysis, telemetry"]
+    R["Native JMeter or k6"]
+    T["Planned: Lighthouse CI, accessibility, static analysis"]
   end
   A --> R
-  R --> J["Raw CSV/JTL result + execution metadata"]
+  R --> J["Raw JTL or k6 JSON points + execution metadata"]
   J --> V["Receipt validation<br/>scope, window, completeness, row count, SHA-256"]
-  P --> G["Deterministic policy evaluator"]
+  P --> CO["Pipeline coordinator<br/>required/optional stages and dependencies"]
+  CO --> G["Deterministic policy evaluator"]
   V --> G
   V --> C["Optional baseline comparison<br/>independent runs + matching context"]
   P --> C
@@ -30,13 +31,20 @@ flowchart TB
   OK --> H["JSON + portable HTML evidence"]
   F --> H
   B --> H
+  H --> MAIL["Local stakeholder email draft"]
   H --> CI["Caller-controlled CI gate and accountable review"]
+  DD["Optional supplied Datadog v2 export"] --> OBS["Offline scoped telemetry review"]
+  OBS --> CI
   T -.-> FUT["Future explicit adapters"]
   FUT -.-> V
   H -.-> AI["Future optional redacted AI explanation<br/>No gate or deployment authority"]
 ```
 
-The solid paths are implemented for raw CSV results in v0.2, including optional matched baseline comparison. Dashed paths are planned, not qualified. No server, account, API token, commercial license or model call is needed to run the current demonstration.
+The solid paths are implemented in v0.3: pipeline evidence selection and dependency orchestration, JMeter CSV/JTL and k6 raw HTTP quality gates, JMeter-only matched baseline comparison, optional offline Datadog v2 export review and local email draft generation. The Datadog review has synthetic parser qualification only. Dashed paths are planned, not qualified. No server, account, API token, commercial license or model call is needed to run the current demonstration.
+
+## Continuous pipeline plan
+
+Intake → reviewed NFRs and scope → existing CI build/deploy → preflight/smoke evidence → authorized native results → telemetry and baseline checks → quality decision → archived evidence and local email draft. Read the [full pipeline plan, actual orchestrated demo and configuration](docs/PIPELINE.md). The coordinator evaluates scoped evidence; the existing CI owner remains responsible for active deployment, test authorization and execution.
 
 ## Ten-minute quickstart
 
@@ -89,6 +97,12 @@ This gate does not by itself approve a release or certify that all NFRs are cove
 A candidate may meet its absolute NFR but regress sharply against a qualified baseline. Use the new `nfe compare` command with two independently completed receipts and the same reviewed workload, test plan, environment, dataset, runner and measurement selection. [Regression guide and actual native proof](docs/REGRESSION.md).
 
 Actual native example: baseline 0% errors, candidate 20%. The illustrative 25% absolute cap passes, but the +5 percentage-point regression cap fails. Native JMeter exit 0 does not mask this regression.
+
+## Multiple native runners and stakeholder communication
+
+- [Native k6 gate](docs/K6.md): exact HTTP point evidence, error rate and p95; no claim of business-check success or cross-engine equivalence. Actual k6 v2.1.0 loopback demonstration.
+- [Datadog review](docs/DATADOG.md): optional offline v2 query/response pair, run-tag and time-grid validation. No live tenant integrations or secrets.
+- [Modern stakeholder email](docs/EMAIL.md): local HTML, plain text and recipient-free EML drafts driven by measured PASS/FAIL/BLOCKED outcomes. Nothing is automatically sent.
 
 ## Install and CI
 

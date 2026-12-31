@@ -1,0 +1,19 @@
+{
+  "scope": "synthetic API v2 shape only; no live Datadog calls",
+  "results": {
+    "complete": {
+      "status": "observed",
+      "points": 3,
+      "average": 50,
+      "max": 75,
+      "reason": "Complete reviewed series window; observation only"
+    },
+    "missing": {
+      "status": "blocked",
+      "points": 0,
+      "average": null,
+      "max": null,
+      "reason": "Null telemetry sample is missing, not zero"
+    }
+  }
+}

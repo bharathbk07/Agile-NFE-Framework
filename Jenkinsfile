@@ -13,8 +13,8 @@ pipeline {
         stage('Isolated evidence demo') {
             steps {
                 script {
-                    if (isUnix()) { sh "python3 -B -m agile_nfe demo --output-dir nfe-output-${env.BUILD_NUMBER}" }
-                    else { bat "python -B -m agile_nfe demo --output-dir nfe-output-${env.BUILD_NUMBER}" }
+                    if (isUnix()) { sh "python3 -B -m agile_nfe pipeline-demo --output-dir nfe-output-${env.BUILD_NUMBER}" }
+                    else { bat "python -B -m agile_nfe pipeline-demo --output-dir nfe-output-${env.BUILD_NUMBER}" }
                 }
             }
         }

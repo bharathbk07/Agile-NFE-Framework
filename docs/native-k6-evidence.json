@@ -1,0 +1,31 @@
+{
+  "scope": "k6 2.1.0 actual native JSON output, owned loopback fixture, sequential request counts independently observed by server",
+  "total_requests": 11,
+  "results": {
+    "passing": {
+      "status": "pass",
+      "exit_code": 0,
+      "native_exit_code": 0,
+      "requests": 5,
+      "error_rate_pct": 0.0,
+      "p95_ms": 1.016
+    },
+    "failing": {
+      "status": "fail",
+      "exit_code": 1,
+      "native_exit_code": 0,
+      "requests": 5,
+      "error_rate_pct": 20.0,
+      "p95_ms": 1.053
+    },
+    "insufficient": {
+      "status": "blocked",
+      "exit_code": 2,
+      "native_exit_code": 0,
+      "requests": 1,
+      "error_rate_pct": null,
+      "p95_ms": null
+    }
+  },
+  "release_authorized": false
+}

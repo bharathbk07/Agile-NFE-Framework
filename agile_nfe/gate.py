@@ -55,7 +55,7 @@ def read_bytes(path, limit):
         raise GateError("Empty input or configured size bound exceeded")
     return data
 
-def read_json(path):
+def parse_json_bytes(data):
     def unique(pairs):
         result={}
         for k,v in pairs:
@@ -63,7 +63,9 @@ def read_json(path):
             result[k]=v
         return result
     def reject(value): raise GateError("Non-finite JSON value")
-    return json.loads(read_bytes(path,MAX_JSON),object_pairs_hook=unique,parse_constant=reject)
+    return json.loads(data,object_pairs_hook=unique,parse_constant=reject)
+
+def read_json(path):return parse_json_bytes(read_bytes(path,MAX_JSON))
 
 def validate_scope(row):
     fields(row,SCOPE)

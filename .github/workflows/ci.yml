@@ -27,7 +27,10 @@ jobs:
       - run: nfe --version
       - run: nfe doctor
       - run: nfe demo --output-dir nfe-output
+      - run: nfe pipeline-demo --output-dir nfe-pipeline-output
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: nfe-demo-${{ matrix.os }}
-          path: nfe-output
+          path: |
+            nfe-output
+            nfe-pipeline-output

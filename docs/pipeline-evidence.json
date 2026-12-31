@@ -1,0 +1,15 @@
+{
+  "scope": "owned local HTTP fixture, evidence orchestration only",
+  "stage_statuses": {
+    "smoke-evidence": "pass",
+    "performance-gate": "fail",
+    "independent-insufficient": "blocked",
+    "dependent-retest": "blocked",
+    "optional-telemetry": "skipped"
+  },
+  "status": "fail",
+  "gate_exit_code": 1,
+  "email_draft": true,
+  "email_sent": false,
+  "release_authorized": false
+}
